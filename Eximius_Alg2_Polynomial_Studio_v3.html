@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eximius Algebra 2 | Interactive Polynomial Studio</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+  body {
+    background-color: #0F172A;
+    color: #F8FAFC;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* HEADER */
+  header {
+    background-color: #7A0019;
+    border-bottom: 4px solid #D4AF37;
+    padding: 14px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .brand h1 { font-size: 20px; font-weight: 900; color: #FFFFFF; }
+  .brand p { font-size: 14px; color: #FDE68A; font-weight: bold; margin-top: 2px; }
+
+  .hud-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .hud-pill {
+    background-color: #0F172A;
+    border: 2px solid #D4AF37;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 14px;
+    color: #FFFFFF;
+  }
+  .rules-toggle {
+    background-color: #2563EB;
+    color: #FFFFFF;
+    border: 2px solid #FFFFFF;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-weight: 900;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .rules-toggle.active { background-color: #1D4ED8; border-color: #FDE68A; }
+
+  .board-toggle {
+    background-color: #D4AF37;
+    color: #0F172A;
+    border: 2px solid #FFFFFF;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-weight: 900;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .board-toggle.active { background-color: #22C55E; color: #052E16; }
+
+  body.board-mode { font-size: 118%; }
+  body.board-mode main { max-width: 1180px; }
+  body.board-mode .student-only { display: none !important; }
+
+  /* COLLAPSIBLE RULES DRAWER */
+  .rules-drawer {
+    display: none;
+    background-color: #FFFBEB;
+    color: #0F172A;
+    border-bottom: 4px solid #D4AF37;
+    padding: 16px 22px;
+  }
+  .rules-drawer.open { display: block; }
+  .rules-inner {
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+  .rules-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .rules-header h2 { font-size: 18px; color: #7A0019; margin: 0; }
+  .rules-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 760px) { .rules-grid { grid-template-columns: 1fr; } }
+  .rules-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #FFFFFF;
+    font-size: 14px;
+  }
+  .rules-table th {
+    background-color: #0F172A;
+    color: #FFFFFF;
+    padding: 8px;
+    border: 2px solid #0F172A;
+    text-align: center;
+  }
+  .rules-table td {
+    padding: 8px;
+    border: 2px solid #334155;
+    text-align: center;
+  }
+  .middle-box {
+    background-color: #FFFFFF;
+    border: 2px solid #334155;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* NAV TABS */
+  .nav-bar {
+    background-color: #020617;
+    padding: 10px 22px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    border-bottom: 2px solid #334155;
+  }
+  .tab-btn {
+    background-color: #1E293B;
+    color: #E2E8F0;
+    border: 2px solid #475569;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tab-btn.active { background-color: #D4AF37; color: #0F172A; border-color: #FFFFFF; }
+  .tab-btn.done { border-color: #4ADE80; color: #4ADE80; }
+  .tab-btn.active.done { background-color: #D4AF37; color: #0F172A; }
+
+  /* MAIN */
+  main {
+    flex: 1;
+    max-width: 1000px;
+    width: 100%;
+    margin: 20px auto;
+    padding: 0 16px 40px 16px;
+  }
+  .stage { display: none; }
+  .stage.active { display: block; }
+
+  .card {
+    background-color: #FFFFFF;
+    color: #0F172A;
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    border: 3px solid #334155;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #CBD5E1;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .badge {
+    background-color: #7A0019;
+    color: #FFFFFF;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 13px;
+    text-transform: uppercase;
+  }
+  .mode-badge {
+    background-color: #FEF3C7;
+    color: #92400E;
+    border: 2px solid #F59E0B;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 13px;
+  }
+
+  h2 { font-size: 21px; color: #7A0019; margin-bottom: 10px; }
+  p, li { font-size: 16px; line-height: 1.5; }
+  .math {
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: bold;
+    background-color: #F1F5F9;
+    padding: 2px 8px;
+    border-radius: 5px;
+    border: 1px solid #94A3B8;
+    color: #0F172A;
+    font-size: 17px;
+  }
+
+  .input-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+  input[type="text"], input[type="number"], select {
+    padding: 9px 12px;
+    border: 2px solid #475569;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #0F172A;
+    background-color: #F8FAFC;
+  }
+
+  .btn-primary {
+    background-color: #7A0019;
+    color: #FFFFFF;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .btn-secondary {
+    background-color: #E2E8F0;
+    color: #0F172A;
+    border: 2px solid #64748B;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .options-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+  .opt-btn {
+    text-align: left;
+    background-color: #F8FAFC;
+    border: 2px solid #64748B;
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #0F172A;
+    cursor: pointer;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: #7A0019; background-color: #FFF1F2; }
+  .opt-btn.correct { background-color: #DCFCE7; border-color: #16A34A; color: #14532D; }
+  .opt-btn.wrong { background-color: #FEE2E2; border-color: #DC2626; color: #7F1D1D; }
+
+  .feedback {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 15px;
+    display: none;
+  }
+  .feedback.ok { display: block; background-color: #DCFCE7; border-left: 6px solid #16A34A; color: #14532D; }
+  .feedback.err { display: block; background-color: #FEF3C7; border-left: 6px solid #D97706; color: #78350F; }
+
+  /* SKETCH STUDIO */
+  .studio-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 780px) { .studio-grid { grid-template-columns: 1fr; } }
+
+  .canvas-frame {
+    background-color: #FFFFFF;
+    border: 3px solid #0F172A;
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+  }
+  .control-panel {
+    background-color: #F8FAFC;
+    border: 2px solid #94A3B8;
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .control-panel h3 { font-size: 16px; color: #7A0019; margin-bottom: 8px; }
+  .toggle-group { display: flex; gap: 8px; margin-bottom: 12px; }
+  .toggle-btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 7px;
+    border: 2px solid #64748B;
+    background-color: #FFFFFF;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .toggle-btn.active-up { background-color: #DCFCE7; border-color: #16A34A; color: #14532D; }
+  .toggle-btn.active-down { background-color: #FEE2E2; border-color: #DC2626; color: #7F1D1D; }
+
+  .zero-chip {
+    display: inline-block;
+    background-color: #FFFFFF;
+    border: 2px solid #2563EB;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 14px;
+    margin: 4px 4px 4px 0;
+    cursor: pointer;
+  }
+  .zero-chip.bounce { border-color: #D97706; background-color: #FEF3C7; }
+  .zero-chip.cross { border-color: #2563EB; background-color: #DBEAFE; }
+
+  /* TILE BUILDER */
+  .eq-slot-bar {
+    min-height: 54px;
+    background-color: #0F172A;
+    color: #FDE68A;
+    border: 2px solid #D4AF37;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 20px;
+    font-weight: bold;
+    margin: 10px 0;
+  }
+  .tile-bank { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .eq-tile {
+    background-color: #F1F5F9;
+    border: 2px solid #475569;
+    padding: 9px 14px;
+    border-radius: 7px;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .eq-tile:hover { background-color: #FEF3C7; border-color: #7A0019; }
+
+  /* RYG */
+  .ryg-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+  .ryg-btn {
+    padding: 12px;
+    border-radius: 8px;
+    border: 2px solid #94A3B8;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+    background-color: #F8FAFC;
+  }
+  .ryg-btn.selected-red { background-color: #FEE2E2; border-color: #DC2626; color: #7F1D1D; }
+  .ryg-btn.selected-yellow { background-color: #FEF3C7; border-color: #D97706; color: #78350F; }
+  .ryg-btn.selected-green { background-color: #DCFCE7; border-color: #16A34A; color: #14532D; }
+
+  .summary-ticket {
+    background-color: #0F172A;
+    color: #FFFFFF;
+    border: 3px solid #D4AF37;
+    border-radius: 12px;
+    padding: 18px;
+    margin-top: 14px;
+  }
+  .copy-box {
+    background-color: #1E293B;
+    border: 2px dashed #D4AF37;
+    padding: 12px;
+    border-radius: 8px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 15px;
+    color: #FDE68A;
+    margin: 10px 0;
+  }
+  .action-row { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; gap: 10px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>EXIMIUS COLLEGE PREPARATORY ACADEMY — ALGEBRA 2</h1>
+    <p>Interactive Polynomial Studio: End Behavior, Multiplicity &amp; Graph Sketching</p>
+  </div>
+  <div class="hud-group">
+    <button class="rules-toggle" id="rulesBtn" onclick="toggleRules()">Show Rules Table</button>
+    <div class="hud-pill" id="scoreDisplay">Score: 0 / 7</div>
+    <div class="hud-pill" id="streakDisplay">Streak: 0</div>
+    <button class="board-toggle" id="boardModeBtn" onclick="toggleBoardMode()">SmartBoard Mode: OFF</button>
+  </div>
+</header>
+
+<!-- COLLAPSIBLE RULES TABLE DRAWER -->
+<div class="rules-drawer" id="rulesDrawer">
+  <div class="rules-inner">
+    <div class="rules-header">
+      <h2>2-CLUE VISUAL CHEAT SHEET (ALWAYS AVAILABLE)</h2>
+      <button class="btn-secondary" onclick="toggleRules()" style="padding: 5px 12px;">Hide Rules</button>
+    </div>
+    <div class="rules-grid">
+      <div>
+        <strong style="color:#7A0019; font-size:15px;">CLUE 1: THE ENDS (Add Exponents for Total Degree)</strong>
+        <table class="rules-table" style="margin-top:6px;">
+          <thead>
+            <tr>
+              <th>Leading Sign</th>
+              <th>EVEN Degree (2, 4, 6)<br>Ends go the SAME way</th>
+              <th>ODD Degree (1, 3, 5)<br>Ends go OPPOSITE ways</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Positive (+)</strong><br>Right goes <strong>UP</strong></td>
+              <td>Left: <strong>UP</strong> &nbsp;|&nbsp; Right: <strong>UP</strong></td>
+              <td>Left: <strong>DOWN</strong> &nbsp;|&nbsp; Right: <strong>UP</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Negative (-)</strong><br>Right goes <strong>DOWN</strong></td>
+              <td>Left: <strong>DOWN</strong> &nbsp;|&nbsp; Right: <strong>DOWN</strong></td>
+              <td>Left: <strong>UP</strong> &nbsp;|&nbsp; Right: <strong>DOWN</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="middle-box">
+        <strong style="color:#7A0019; font-size:15px;">CLUE 2: THE MIDDLE (Bounce vs. Cross)</strong><br>
+        <div style="margin-top:6px;">
+          &bull; <strong>Find Zeros:</strong> Set each factor = 0 (flip the sign inside parentheses). Standalone <strong>x</strong> gives <strong>x = 0</strong>.<br>
+          &bull; <strong>EVEN Exponent (2, 4, 6):</strong> Graph <strong>BOUNCES</strong> off the x-axis.<br>
+          &bull; <strong>ODD Exponent (1, 3, 5):</strong> Graph <strong>CROSSES</strong> through the x-axis. <em>(No power shown = 1 = ODD!)</em><br>
+          &bull; <strong>TI-84 Check:</strong> Press <strong>[Y=]</strong>, type equation, press <strong>[GRAPH]</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="nav-bar">
+  <button class="tab-btn active" id="tab0" onclick="goStage(0)">1. Check-In &amp; Error Trap</button>
+  <button class="tab-btn" id="tab1" onclick="goStage(1)">2. Interactive Sketch Studio</button>
+  <button class="tab-btn" id="tab2" onclick="goStage(2)">3. Type-In Calculations</button>
+  <button class="tab-btn" id="tab3" onclick="goStage(3)">4. Equation Tile Builder</button>
+  <button class="tab-btn" id="tab4" onclick="goStage(4)">5. Submit to Mr. Santiago</button>
+</div>
+
+<main>
+  <!-- STAGE 1 -->
+  <div class="stage active" id="stage0">
+    <div class="card student-only" style="border-color: #7A0019; background-color: #FFFDF9;">
+      <div class="card-header"><span class="badge">Student Sign-In</span><span class="mode-badge">Required for Credit</span></div>
+      <div class="input-row">
+        <label><strong>Full Name:</strong></label>
+        <input type="text" id="studentName" placeholder="First and Last Name" oninput="updateSummaryText()" style="min-width:220px;">
+        <label><strong>Period:</strong></label>
+        <select id="studentPeriod" onchange="updateSummaryText()">
+          <option value="Period 1">Period 1</option>
+          <option value="Period 2">Period 2</option>
+          <option value="Period 3">Period 3</option>
+          <option value="Period 4">Period 4</option>
+          <option value="Period 5">Period 5</option>
+          <option value="Period 6">Period 6</option>
+          <option value="Period 7">Period 7</option>
+          <option value="Period 8">Period 8</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="badge">Stage 1: Do-Now Error Analysis</span><span class="mode-badge">Mode A: All Alone (3 Mins)</span></div>
+      <h2>Spot the Student's Mistake!</h2>
+      <p>A student sketched <span class="math">p(x) = -2(x - 3)<sup>2</sup>(x + 1)</span> and wrote:</p>
+      <div style="background-color:#FFF1F2; border:2px solid #F43F5E; border-radius:8px; padding:12px; margin:10px 0;">
+        <em>"Degree is 3 (Odd) and leading sign is Negative, so <strong>Left goes DOWN and Right goes UP</strong>. It <strong>bounces at x = -3</strong> and <strong>crosses at x = 1</strong>."</em>
+      </div>
+
+      <p><strong>Task 1A:</strong> Fix the <strong>End Behavior</strong>:</p>
+      <div class="options-list" id="q0_opts">
+        <button class="opt-btn" onclick="checkMCQ('q0', 0, false, 'Negative leading sign makes the RIGHT side go DOWN, not up!', 'End Behavior Sign Rule')">A) Left DOWN, Right DOWN</button>
+        <button class="opt-btn" onclick="checkMCQ('q0', 1, true, 'Correct! Negative leading sign means Right goes DOWN. Degree 3 is Odd, so Left goes the OPPOSITE way: Left UP, Right DOWN.', '')">B) Left UP, Right DOWN (Negative makes Right DOWN; Odd makes Left OPPOSITE)</button>
+        <button class="opt-btn" onclick="checkMCQ('q0', 2, false, 'Total degree is 2 + 1 = 3 (Odd), so ends go in OPPOSITE directions.', 'Even vs Odd Degree')">C) Left UP, Right UP</button>
+      </div>
+      <div class="feedback" id="q0_fb"></div>
+
+      <hr style="margin:16px 0; border:0; border-top:2px solid #CBD5E1;">
+
+      <p><strong>Task 1B:</strong> Fix the <strong>Zeros &amp; Bounce/Cross</strong>:</p>
+      <div class="options-list" id="q1_opts">
+        <button class="opt-btn" onclick="checkMCQ('q1', 0, true, 'Spot on! Set factors to zero: x - 3 = 0 gives x = 3 (power 2 = Bounce), and x + 1 = 0 gives x = -1 (power 1 = Cross).', '')">A) Bounces at x = 3 and Crosses at x = -1</button>
+        <button class="opt-btn" onclick="checkMCQ('q1', 1, false, 'Even power 2 means Bounce; Odd power 1 means Cross.', 'Bounce vs Cross Powers')">B) Crosses at x = 3 and Bounces at x = -1</button>
+        <button class="opt-btn" onclick="checkMCQ('q1', 2, false, 'Remember to flip the sign inside parentheses when solving x - 3 = 0.', 'Sign Flip Inside Parentheses')">C) Bounces at x = -3 and Crosses at x = -1</button>
+      </div>
+      <div class="feedback" id="q1_fb"></div>
+
+      <div class="action-row"><span></span><button class="btn-primary" onclick="goStage(1)">Next: Open Interactive Sketch Studio &rarr;</button></div>
+    </div>
+  </div>
+
+  <!-- STAGE 2 -->
+  <div class="stage" id="stage1">
+    <div class="card">
+      <div class="card-header"><span class="badge">Stage 2: Click-to-Sketch Graph Studio</span><span class="mode-badge">Mode B: Bi-Buddies / SmartBoard Demo</span></div>
+      <p>Build the graph of the target polynomial directly on the grid! Click integer numbers on the <strong>x-axis</strong> to place zeros, click a zero chip to toggle <strong>Bounce</strong> vs. <strong>Cross</strong>, and set the <strong>Left</strong> and <strong>Right</strong> ends.</p>
+      <div style="background-color:#EFF6FF; border:2px solid #2563EB; border-radius:8px; padding:10px 14px; margin:12px 0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div><strong style="color:#1E3A8A;">TARGET EQUATION (<span id="sketchNumLabel">1 of 2</span>):</strong> <span class="math" id="targetEqDisplay" style="font-size:19px; margin-left:8px;">f(x) = -(x + 3)(x - 2)<sup>2</sup></span></div>
+        <div style="display:flex; gap:8px;"><button class="btn-secondary" onclick="loadSketchChallenge(0)">Challenge 1</button><button class="btn-secondary" onclick="loadSketchChallenge(1)">Challenge 2</button></div>
+      </div>
+
+      <div class="studio-grid">
+        <div class="canvas-frame">
+          <svg id="sketchSvg" width="420" height="300" viewBox="0 0 420 300" style="cursor:pointer; max-width:100%; height:auto;">
+            <rect x="0" y="0" width="420" height="300" fill="#FFFFFF"/>
+            <g stroke="#E2E8F0" stroke-width="1">
+              <line x1="30" y1="15" x2="30" y2="285"/><line x1="66" y1="15" x2="66" y2="285"/>
+              <line x1="102" y1="15" x2="102" y2="285"/><line x1="138" y1="15" x2="138" y2="285"/>
+              <line x1="174" y1="15" x2="174" y2="285"/><line x1="246" y1="15" x2="246" y2="285"/>
+              <line x1="282" y1="15" x2="282" y2="285"/><line x1="318" y1="15" x2="318" y2="285"/>
+              <line x1="354" y1="15" x2="354" y2="285"/><line x1="390" y1="15" x2="390" y2="285"/>
+              <line x1="15" y1="45" x2="405" y2="45"/><line x1="15" y1="97" x2="405" y2="97"/>
+              <line x1="15" y1="203" x2="405" y2="203"/><line x1="15" y1="255" x2="405" y2="255"/>
+            </g>
+            <line x1="210" y1="10" x2="210" y2="290" stroke="#0F172A" stroke-width="2.2"/>
+            <line x1="12" y1="150" x2="408" y2="150" stroke="#0F172A" stroke-width="2.2"/>
+            <path id="liveCurvePath" d="" fill="none" stroke="#7A0019" stroke-width="3.5" stroke-linecap="round"/>
+            <g id="endArrowsLayer"></g>
+            <g id="xTicksLayer"></g>
+          </svg>
+          <div style="font-size:13px; color:#475569; font-weight:bold; margin-top:4px;">Click any number on the x-axis to add/remove a zero. Verify on TI-84: [Y=] &rarr; [GRAPH]</div>
+        </div>
+
+        <div class="control-panel">
+          <h3>Step 1: Set Left &amp; Right Ends</h3>
+          <div style="font-size:14px; font-weight:bold; margin-bottom:4px;">Left Side Direction:</div>
+          <div class="toggle-group">
+            <button class="toggle-btn" id="btnLeftUp" onclick="setEnd('left', 'UP')">Left UP</button>
+            <button class="toggle-btn" id="btnLeftDown" onclick="setEnd('left', 'DOWN')">Left DOWN</button>
+          </div>
+          <div style="font-size:14px; font-weight:bold; margin-bottom:4px;">Right Side Direction:</div>
+          <div class="toggle-group">
+            <button class="toggle-btn" id="btnRightUp" onclick="setEnd('right', 'UP')">Right UP</button>
+            <button class="toggle-btn" id="btnRightDown" onclick="setEnd('right', 'DOWN')">Right DOWN</button>
+          </div>
+
+          <h3>Step 2: Your Placed Zeros (Click Chip to Toggle)</h3>
+          <div id="placedZerosContainer" style="min-height:44px; margin-bottom:12px;"><span style="font-size:14px; color:#64748B;">Click numbers on the x-axis to place zeros...</span></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;"><button class="btn-primary" onclick="verifySketch()">Check My Sketch</button><button class="btn-secondary" onclick="resetSketch()">Clear Graph</button></div>
+          <div class="feedback" id="sketch_fb"></div>
+        </div>
+      </div>
+
+      <div class="action-row"><button class="btn-secondary" onclick="goStage(0)">&larr; Back</button><button class="btn-primary" onclick="goStage(2)">Next: Type-In Calculations &rarr;</button></div>
+    </div>
+  </div>
+
+  <!-- STAGE 3 -->
+  <div class="stage" id="stage2">
+    <div class="card">
+      <div class="card-header"><span class="badge">Stage 3: Type-In Mastery Check</span><span class="mode-badge">Type Exact Numbers</span></div>
+      <p><strong>Problem 1:</strong> Consider <span class="math">g(x) = -x(x + 4)(x - 1)<sup>2</sup></span></p>
+      <div class="input-row">
+        <label>Total Degree:</label><input type="number" id="in_deg" placeholder="?" style="width:85px;">
+        <label>Right End:</label><select id="in_right"><option value="">Choose...</option><option value="UP">UP</option><option value="DOWN">DOWN</option></select>
+        <label>Left End:</label><select id="in_left"><option value="">Choose...</option><option value="UP">UP</option><option value="DOWN">DOWN</option></select>
+        <button class="btn-primary" onclick="checkTypeIn1()">Check</button>
+      </div>
+      <div class="feedback" id="t1_fb"></div>
+      <hr style="margin:18px 0; border:0; border-top:2px solid #CBD5E1;">
+      <p><strong>Problem 2:</strong> Calculate the <strong>y-intercept</strong> of <span class="math">h(x) = 2(x - 1)<sup>2</sup>(x + 3)</span> by plugging in <span class="math">x = 0</span>:</p>
+      <div class="input-row"><label><strong>h(0) =</strong></label><input type="number" id="in_yint" placeholder="Enter number" style="width:140px;"><button class="btn-primary" onclick="checkTypeIn2()">Check</button></div>
+      <div class="feedback" id="t2_fb"></div>
+      <div class="action-row"><button class="btn-secondary" onclick="goStage(1)">&larr; Back</button><button class="btn-primary" onclick="goStage(3)">Next: Equation Tile Builder &rarr;</button></div>
+    </div>
+  </div>
+
+  <!-- STAGE 4 -->
+  <div class="stage" id="stage3">
+    <div class="card">
+      <div class="card-header"><span class="badge">Stage 4: Graph-to-Equation Tile Builder</span><span class="mode-badge">Build the Factored Equation</span></div>
+      <p>Look at the graph clues below and click the tiles to build the exact factored equation:</p>
+      <div style="background-color:#F8FAFC; border:2px solid #334155; border-radius:8px; padding:12px; margin:10px 0;">
+        <ul style="margin-left:20px;">
+          <li><strong>End Behavior:</strong> Left <strong>DOWN</strong>, Right <strong>UP</strong></li>
+          <li><strong>x-Intercepts:</strong> Crosses at <span class="math">x = 0</span>, Bounces at <span class="math">x = -2</span>, Crosses at <span class="math">x = 3</span></li>
+        </ul>
+      </div>
+      <div><strong>Your Equation:</strong></div>
+      <div class="eq-slot-bar" id="eqSlotBar">f(x) = (Click tiles below to build...)</div>
+      <div class="tile-bank">
+        <button class="eq-tile" onclick="addTile('-')">-</button>
+        <button class="eq-tile" onclick="addTile('x')">x</button>
+        <button class="eq-tile" onclick="addTile('(x + 2)')">(x + 2)</button>
+        <button class="eq-tile" onclick="addTile('(x + 2)^2')">(x + 2)^2</button>
+        <button class="eq-tile" onclick="addTile('(x - 2)^2')">(x - 2)^2</button>
+        <button class="eq-tile" onclick="addTile('(x - 3)')">(x - 3)</button>
+        <button class="eq-tile" onclick="addTile('(x + 3)')">(x + 3)</button>
+      </div>
+      <div class="input-row"><button class="btn-primary" onclick="checkTileEq()">Check Equation</button><button class="btn-secondary" onclick="clearTiles()">Clear Tiles</button></div>
+      <div class="feedback" id="tile_fb"></div>
+      <div class="action-row"><button class="btn-secondary" onclick="goStage(2)">&larr; Back</button><button class="btn-primary" onclick="goStage(4)">Finish: Submit to Mr. Santiago &rarr;</button></div>
+    </div>
+  </div>
+
+  <!-- STAGE 5 -->
+  <div class="stage" id="stage4">
+    <div class="card">
+      <div class="card-header"><span class="badge">Stage 5: Final RYG Check &amp; Data Submission</span><span class="mode-badge">Mode A: All Alone</span></div>
+      <h2>Step 1: Select Your Red-Yellow-Green (RYG) Status</h2>
+      <div class="ryg-row">
+        <button class="ryg-btn" id="rygRed" onclick="selectRYG('RED')">RED — Need Help</button>
+        <button class="ryg-btn" id="rygYellow" onclick="selectRYG('YELLOW')">YELLOW — Almost There</button>
+        <button class="ryg-btn" id="rygGreen" onclick="selectRYG('GREEN')">GREEN — Exam Ready!</button>
+      </div>
+      <h2 style="margin-top:16px;">Step 2: Send Your Results to Mr. Santiago</h2>
+      <p>Click <strong>Copy Report</strong> and paste it into your <strong>Google Classroom Private Comment</strong>.</p>
+      <div class="summary-ticket">
+        <div style="font-weight:bold; color:#FDE68A; margin-bottom:4px;">LIVE STUDENT DATA REPORT:</div>
+        <div class="copy-box" id="summaryText">Student: [Enter Name on Tab 1] | Period 1 | Score: 0/7 | RYG: NOT SELECTED | Traps Missed: None</div>
+        <div class="input-row">
+          <button class="btn-primary" style="background-color:#D4AF37; color:#0F172A;" onclick="copySummary()">Copy Report to Clipboard</button>
+          <span id="copyConfirm" style="color:#4ADE80; font-weight:bold; display:none;">Copied! Paste in Google Classroom.</span>
+        </div>
+      </div>
+      <div class="action-row"><button class="btn-secondary" onclick="goStage(3)">&larr; Back</button></div>
+    </div>
+  </div>
+</main>
+
+<script>
+  var completed = {};
+  var missedTraps = [];
+  var score = 0;
+  var streak = 0;
+  var rygChoice = "NOT SELECTED";
+
+  function toggleRules() {
+    var drawer = document.getElementById('rulesDrawer');
+    var btn = document.getElementById('rulesBtn');
+    if (drawer.className.indexOf('open') === -1) {
+      drawer.className = 'rules-drawer open';
+      btn.textContent = 'Hide Rules Table';
+      btn.className = 'rules-toggle active';
+    } else {
+      drawer.className = 'rules-drawer';
+      btn.textContent = 'Show Rules Table';
+      btn.className = 'rules-toggle';
+    }
+  }
+
+  function toggleBoardMode() {
+    var body = document.body;
+    if (body.className.indexOf('board-mode') === -1) {
+      body.className = 'board-mode';
+      document.getElementById('boardModeBtn').textContent = 'SmartBoard Mode: ON';
+      document.getElementById('boardModeBtn').className = 'board-toggle active';
+    } else {
+      body.className = '';
+      document.getElementById('boardModeBtn').textContent = 'SmartBoard Mode: OFF';
+      document.getElementById('boardModeBtn').className = 'board-toggle';
+    }
+  }
+
+  function goStage(idx) {
+    var stages = document.querySelectorAll('.stage');
+    var tabs = document.querySelectorAll('.tab-btn');
+    for (var i = 0; i < stages.length; i++) {
+      stages[i].className = (i === idx) ? 'stage active' : 'stage';
+    }
+    for (var j = 0; j < tabs.length; j++) {
+      var isDone = tabs[j].className.indexOf('done') !== -1;
+      tabs[j].className = 'tab-btn' + (j === idx ? ' active' : '') + (isDone ? ' done' : '');
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function awardPoint(taskId) {
+    if (!completed[taskId]) {
+      completed[taskId] = true;
+      score++;
+      streak++;
+      updateHUD();
+    }
+  }
+
+  function recordMiss(trapLabel) {
+    streak = 0;
+    if (trapLabel && missedTraps.indexOf(trapLabel) === -1) {
+      missedTraps.push(trapLabel);
+    }
+    updateHUD();
+  }
+
+  function markTabDone(tabId) {
+    var el = document.getElementById(tabId);
+    if (el.className.indexOf('done') === -1) {
+      el.className += ' done';
+    }
+  }
+
+  function updateHUD() {
+    document.getElementById('scoreDisplay').textContent = 'Score: ' + score + ' / 7';
+    document.getElementById('streakDisplay').textContent = 'Streak: ' + streak;
+    if (completed['q0'] && completed['q1']) markTabDone('tab0');
+    if (completed['sketch0'] && completed['sketch1']) markTabDone('tab1');
+    if (completed['t1'] && completed['t2']) markTabDone('tab2');
+    if (completed['tile']) markTabDone('tab3');
+    updateSummaryText();
+  }
+
+  function checkMCQ(qId, idx, isCorrect, msg, trapName) {
+    var btns = document.getElementById(qId + '_opts').querySelectorAll('.opt-btn');
+    var fb = document.getElementById(qId + '_fb');
+    if (isCorrect) {
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].disabled = true;
+        if (i === idx) btns[i].className = 'opt-btn correct';
+      }
+      fb.className = 'feedback ok';
+      fb.textContent = msg;
+      awardPoint(qId);
+    } else {
+      btns[idx].className = 'opt-btn wrong';
+      btns[idx].disabled = true;
+      fb.className = 'feedback err';
+      fb.textContent = 'Try again! ' + msg;
+      recordMiss(trapName);
+    }
+  }
+
+  // SKETCH STUDIO
+  var sketchChallenges = [
+    { label: '1 of 2', eqHtml: 'f(x) = -(x + 3)(x - 2)<sup>2</sup>', left: 'UP', right: 'DOWN', zeros: { '-3': 'CROSS', '2': 'BOUNCE' } },
+    { label: '2 of 2', eqHtml: 'g(x) = x(x + 2)<sup>2</sup>(x - 3)', left: 'DOWN', right: 'UP', zeros: { '-2': 'BOUNCE', '0': 'CROSS', '3': 'CROSS' } }
+  ];
+  var currentSketchIdx = 0;
+  var userLeft = null;
+  var userRight = null;
+  var userZeros = {};
+
+  function initTicks() {
+    var layer = document.getElementById('xTicksLayer');
+    layer.innerHTML = '';
+    for (var x = -5; x <= 5; x++) {
+      (function(val) {
+        var px = 210 + val * 36;
+        var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.style.cursor = 'pointer';
+        g.onclick = function() { toggleZero(val); };
+
+        var hit = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        hit.setAttribute('cx', px); hit.setAttribute('cy', 150); hit.setAttribute('r', 15); hit.setAttribute('fill', 'transparent');
+
+        var tick = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        tick.setAttribute('x1', px); tick.setAttribute('y1', 145); tick.setAttribute('x2', px); tick.setAttribute('y2', 155);
+        tick.setAttribute('stroke', '#0F172A'); tick.setAttribute('stroke-width', '2');
+
+        var txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        txt.setAttribute('x', px); txt.setAttribute('y', 170); txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('font-size', '12'); txt.setAttribute('font-weight', 'bold'); txt.setAttribute('fill', '#0F172A');
+        txt.textContent = val;
+
+        g.appendChild(hit); g.appendChild(tick); g.appendChild(txt);
+
+        if (userZeros[val]) {
+          var dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          dot.setAttribute('cx', px); dot.setAttribute('cy', 150); dot.setAttribute('r', 7);
+          dot.setAttribute('fill', userZeros[val] === 'BOUNCE' ? '#D97706' : '#2563EB');
+          dot.setAttribute('stroke', '#FFFFFF'); dot.setAttribute('stroke-width', '2');
+          g.appendChild(dot);
+
+          var tag = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          tag.setAttribute('x', px); tag.setAttribute('y', 135); tag.setAttribute('text-anchor', 'middle');
+          tag.setAttribute('font-size', '11'); tag.setAttribute('font-weight', 'bold');
+          tag.setAttribute('fill', userZeros[val] === 'BOUNCE' ? '#B45309' : '#1D4ED8');
+          tag.textContent = userZeros[val] === 'BOUNCE' ? 'B' : 'C';
+          g.appendChild(tag);
+        }
+        layer.appendChild(g);
+      })(x);
+    }
+  }
+
+  function toggleZero(x) {
+    if (!userZeros[x]) userZeros[x] = 'CROSS';
+    else if (userZeros[x] === 'CROSS') userZeros[x] = 'BOUNCE';
+    else delete userZeros[x];
+    renderSketch();
+  }
+
+  function setEnd(side, dir) {
+    if (side === 'left') userLeft = dir;
+    if (side === 'right') userRight = dir;
+    renderSketch();
+  }
+
+  function renderSketch() {
+    document.getElementById('btnLeftUp').className = 'toggle-btn' + (userLeft === 'UP' ? ' active-up' : '');
+    document.getElementById('btnLeftDown').className = 'toggle-btn' + (userLeft === 'DOWN' ? ' active-down' : '');
+    document.getElementById('btnRightUp').className = 'toggle-btn' + (userRight === 'UP' ? ' active-up' : '');
+    document.getElementById('btnRightDown').className = 'toggle-btn' + (userRight === 'DOWN' ? ' active-down' : '');
+
+    var chipBox = document.getElementById('placedZerosContainer');
+    var keys = [];
+    for (var k in userZeros) {
+      if (userZeros.hasOwnProperty(k)) keys.push(Number(k));
+    }
+    keys.sort(function(a, b) { return a - b; });
+
+    if (keys.length === 0) {
+      chipBox.innerHTML = '<span style="font-size:14px; color:#64748B;">Click numbers on the x-axis to place zeros...</span>';
+    } else {
+      var html = '';
+      for (var i = 0; i < keys.length; i++) {
+        var z = keys[i];
+        var mode = userZeros[z];
+        html += '<span class="zero-chip ' + mode.toLowerCase() + '" onclick="toggleZero(' + z + ')">x = ' + z + ' (' + mode + ')</span>';
+      }
+      chipBox.innerHTML = html;
+    }
+    initTicks();
+    drawLiveCurve(keys);
+  }
+
+  function drawLiveCurve(sortedZeros) {
+    var pathEl = document.getElementById('liveCurvePath');
+    var arrowsEl = document.getElementById('endArrowsLayer');
+    arrowsEl.innerHTML = '';
+    if (userLeft) {
+      arrowsEl.innerHTML += '<text x="20" y="' + (userLeft === 'UP' ? 28 : 272) + '" font-size="13" font-weight="bold" fill="' + (userLeft === 'UP' ? '#16A34A' : '#DC2626') + '">Left ' + userLeft + '</text>';
+    }
+    if (userRight) {
+      arrowsEl.innerHTML += '<text x="325" y="' + (userRight === 'UP' ? 28 : 272) + '" font-size="13" font-weight="bold" fill="' + (userRight === 'UP' ? '#16A34A' : '#DC2626') + '">Right ' + userRight + '</text>';
+    }
+    if (!userLeft || !userRight || sortedZeros.length === 0) {
+      pathEl.setAttribute('d', '');
+      return;
+    }
+
+    var side = (userLeft === 'UP') ? -1 : 1;
+    var firstPx = 210 + sortedZeros[0] * 36;
+    var startX = Math.max(18, firstPx - 55);
+    var startY = 150 + side * 125;
+    var d = 'M ' + startX + ' ' + startY + ' Q ' + ((startX + firstPx) / 2) + ' ' + (150 + side * 40) + ' ' + firstPx + ' 150';
+
+    for (var i = 0; i < sortedZeros.length; i++) {
+      var currX = 210 + sortedZeros[i] * 36;
+      if (userZeros[sortedZeros[i]] === 'CROSS') side = -side;
+      if (i < sortedZeros.length - 1) {
+        var nextX = 210 + sortedZeros[i + 1] * 36;
+        d += ' Q ' + ((currX + nextX) / 2) + ' ' + (150 + side * 65) + ' ' + nextX + ' 150';
+      } else {
+        var endX = Math.min(402, currX + 55);
+        var endY = 150 + side * 125;
+        d += ' Q ' + ((currX + endX) / 2) + ' ' + (150 + side * 40) + ' ' + endX + ' ' + endY;
+      }
+    }
+    pathEl.setAttribute('d', d);
+  }
+
+  function loadSketchChallenge(idx) {
+    currentSketchIdx = idx;
+    var ch = sketchChallenges[idx];
+    document.getElementById('sketchNumLabel').textContent = ch.label;
+    document.getElementById('targetEqDisplay').innerHTML = ch.eqHtml;
+    resetSketch();
+  }
+
+  function resetSketch() {
+    userLeft = null;
+    userRight = null;
+    userZeros = {};
+    document.getElementById('sketch_fb').style.display = 'none';
+    renderSketch();
+  }
+
+  function verifySketch() {
+    var ch = sketchChallenges[currentSketchIdx];
+    var fb = document.getElementById('sketch_fb');
+    if (!userLeft || !userRight) {
+      fb.className = 'feedback err';
+      fb.textContent = 'Select both Left and Right end directions first!';
+      return;
+    }
+    if (userLeft !== ch.left || userRight !== ch.right) {
+      fb.className = 'feedback err';
+      fb.textContent = 'Check your End Behavior: Click "Show Rules Table" at the top if you need a hint!';
+      recordMiss('Interactive Sketch End Behavior');
+      return;
+    }
+    var expectedKeys = Object.keys(ch.zeros).sort();
+    var actualKeys = Object.keys(userZeros).sort();
+    if (JSON.stringify(expectedKeys) !== JSON.stringify(actualKeys)) {
+      fb.className = 'feedback err';
+      fb.textContent = 'Check your x-intercepts! Set each factor equal to 0 (standalone x gives 0, flip signs inside parentheses).';
+      recordMiss('Interactive Sketch Zeros');
+      return;
+    }
+    for (var i = 0; i < expectedKeys.length; i++) {
+      var k = expectedKeys[i];
+      if (userZeros[k] !== ch.zeros[k]) {
+        fb.className = 'feedback err';
+        fb.textContent = 'At x = ' + k + ', check the exponent: Even = BOUNCE, Odd = CROSS.';
+        recordMiss('Interactive Sketch Bounce vs Cross');
+        return;
+      }
+    }
+    fb.className = 'feedback ok';
+    fb.textContent = 'Awesome! Your sketch for Challenge ' + (currentSketchIdx + 1) + ' matches completely!';
+    awardPoint('sketch' + currentSketchIdx);
+  }
+
+  function checkTypeIn1() {
+    var deg = parseInt(document.getElementById('in_deg').value, 10);
+    var r = document.getElementById('in_right').value;
+    var l = document.getElementById('in_left').value;
+    var fb = document.getElementById('t1_fb');
+    if (deg === 4 && r === 'DOWN' && l === 'DOWN') {
+      fb.className = 'feedback ok';
+      fb.textContent = 'Correct! 1 + 1 + 2 = 4 (Even), and negative sign makes both ends DOWN.';
+      awardPoint('t1');
+    } else {
+      fb.className = 'feedback err';
+      fb.textContent = 'Check again: Count EVERY x factor (1 + 1 + 2 = 4, Even) and check the negative sign in front (-x).';
+      recordMiss('Invisible Exponent / Degree Sum');
+    }
+  }
+
+  function checkTypeIn2() {
+    var val = parseInt(document.getElementById('in_yint').value, 10);
+    var fb = document.getElementById('t2_fb');
+    if (val === 6) {
+      fb.className = 'feedback ok';
+      fb.textContent = 'Spot on! h(0) = 2(0 - 1)^2(0 + 3) = 2(1)(3) = 6, so y-intercept is (0, 6).';
+      awardPoint('t2');
+    } else {
+      fb.className = 'feedback err';
+      fb.textContent = 'Not quite: Plug in x = 0 -> 2(-1)^2(3) = 2(1)(3).';
+      recordMiss('y-Intercept Calculation');
+    }
+  }
+
+  var chosenTiles = [];
+  function addTile(t) { chosenTiles.push(t); renderTiles(); }
+  function clearTiles() { chosenTiles = []; document.getElementById('tile_fb').style.display = 'none'; renderTiles(); }
+  function renderTiles() {
+    var bar = document.getElementById('eqSlotBar');
+    bar.textContent = chosenTiles.length === 0 ? 'f(x) = (Click tiles below to build...)' : 'f(x) = ' + chosenTiles.join('');
+  }
+  function checkTileEq() {
+    var fb = document.getElementById('tile_fb');
+    var hasNeg = chosenTiles.indexOf('-') !== -1;
+    var hasX = chosenTiles.indexOf('x') !== -1;
+    var hasB = chosenTiles.indexOf('(x + 2)^2') !== -1;
+    var hasC = chosenTiles.indexOf('(x - 3)') !== -1;
+    if (!hasNeg && hasX && hasB && hasC && chosenTiles.length === 3) {
+      fb.className = 'feedback ok';
+      fb.textContent = 'Exact match! Positive leading sign (Right UP), degree 4 (Left DOWN), crosses at 0 and 3, bounces at -2.';
+      awardPoint('tile');
+    } else {
+      fb.className = 'feedback err';
+      fb.textContent = 'Check your tiles: Right UP means positive (no minus sign), zero at 0 needs x, bounce at -2 needs (x + 2)^2, cross at 3 needs (x - 3).';
+      recordMiss('Graph-to-Equation Tile Builder');
+    }
+  }
+
+  function selectRYG(level) {
+    rygChoice = level;
+    document.getElementById('rygRed').className = 'ryg-btn' + (level === 'RED' ? ' selected-red' : '');
+    document.getElementById('rygYellow').className = 'ryg-btn' + (level === 'YELLOW' ? ' selected-yellow' : '');
+    document.getElementById('rygGreen').className = 'ryg-btn' + (level === 'GREEN' ? ' selected-green' : '');
+    markTabDone('tab4');
+    updateSummaryText();
+  }
+
+  function getReportString() {
+    var name = document.getElementById('studentName').value.trim() || 'Student';
+    var period = document.getElementById('studentPeriod').value;
+    var traps = missedTraps.length > 0 ? missedTraps.join(', ') : 'None';
+    return 'Student: ' + name + ' | ' + period + ' | Score: ' + score + '/7 | RYG: ' + rygChoice + ' | Traps Missed: ' + traps;
+  }
+
+  function updateSummaryText() {
+    document.getElementById('summaryText').textContent = getReportString();
+  }
+
+  function copySummary() {
+    var text = getReportString();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text);
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    var conf = document.getElementById('copyConfirm');
+    conf.style.display = 'inline';
+    setTimeout(function() { conf.style.display = 'none'; }, 3500);
+  }
+
+  renderSketch();
+</script>
+</body>
+</html>
