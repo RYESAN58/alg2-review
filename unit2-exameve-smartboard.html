@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Eximius Algebra 2 | Unit 2 Exam-Eve SmartBoard</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: #131c31;
+    --panel-alt: #192540;
+    --maroon: #800020;
+    --gold: #fbbf24;
+    --cyan: #38bdf8;
+    --green: #22c55e;
+    --yellow: #eab308;
+    --red: #ef4444;
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+    --border: #2c3e66;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    touch-action: manipulation;
+  }
+  .app {
+    display: flex; flex-direction: column; min-height: 100vh; width: 100%;
+  }
+  /* TOP BAR */
+  .topbar {
+    background: linear-gradient(90deg, var(--maroon) 0%, #4c0519 100%);
+    padding: 8px 16px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 2px solid var(--gold); flex-wrap: wrap; gap: 8px;
+  }
+  .brand { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.4px; }
+  .brand span { color: var(--gold); }
+  .norms { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .badge {
+    background: rgba(15, 23, 42, 0.9); border: 1.5px solid var(--gold);
+    padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.88rem;
+  }
+  .badge.mode { border-color: var(--cyan); color: var(--cyan); }
+  .badge.ti84 { border-color: var(--green); color: #86efac; }
+
+  /* PINNED TOP SLIDE NAVIGATION BAR */
+  .navbar {
+    background: #0f172a; padding: 8px 16px; display: flex; justify-content: space-between;
+    align-items: center; border-bottom: 2px solid var(--border); gap: 10px; flex-wrap: wrap;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .nav-btn {
+    background: var(--maroon); color: #ffffff; border: 2px solid var(--gold);
+    padding: 8px 18px; border-radius: 8px; font-size: 1rem; font-weight: 800;
+    cursor: pointer; user-select: none;
+  }
+  .nav-btn:hover { background: #9f1239; }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .dots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .dot {
+    padding: 6px 12px; border-radius: 6px; background: var(--panel); color: var(--muted);
+    font-weight: 700; cursor: pointer; border: 1.5px solid var(--border); font-size: 0.9rem;
+    user-select: none;
+  }
+  .dot.active { background: var(--gold); color: #0b1220; border-color: var(--gold); }
+
+  /* SLIDE CONTAINER */
+  .slides { flex: 1; padding: 14px 20px 24px 20px; }
+  .slide { display: none; flex-direction: column; gap: 12px; }
+  .slide.active { display: flex; }
+
+  .slide-header {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    background: var(--panel); padding: 10px 16px; border-radius: 10px;
+    border-left: 6px solid var(--gold);
+  }
+  .slide-title { font-size: 1.45rem; font-weight: 800; color: var(--gold); }
+  .slide-sub { font-size: 1rem; color: var(--muted); font-weight: 600; }
+
+  /* TIMER */
+  .timer-box {
+    display: flex; align-items: center; gap: 8px; background: #0f172a;
+    padding: 6px 12px; border-radius: 8px; border: 1.5px solid var(--cyan);
+  }
+  .timer-display {
+    font-size: 1.4rem; font-weight: 900; font-variant-numeric: tabular-nums;
+    color: var(--cyan); min-width: 68px; text-align: center;
+  }
+  .t-btn {
+    background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+    padding: 5px 10px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.9rem;
+  }
+  .t-btn:hover { background: var(--maroon); }
+
+  /* GRIDS & CARDS */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel); border: 2px solid var(--border); border-radius: 12px;
+    padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .card h3 { font-size: 1.2rem; color: var(--cyan); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .math-big {
+    font-family: "Courier New", Courier, monospace; font-size: 1.35rem; font-weight: 800;
+    background: #090e1a; padding: 10px 14px; border-radius: 8px; border: 1px solid #334155;
+    color: #ffffff; letter-spacing: 0.4px;
+  }
+  sup { font-size: 0.72em; vertical-align: super; }
+
+  /* HANDWRITTEN BOARD STEP REVEALS */
+  .board-step {
+    background: #0d1526; border: 1.5px dashed #475569; border-radius: 8px;
+    padding: 10px 14px; cursor: pointer; user-select: none;
+  }
+  .board-step:hover { border-color: var(--gold); }
+  .step-label {
+    font-size: 0.92rem; font-weight: 800; color: var(--gold); text-transform: uppercase;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .step-work {
+    display: none; margin-top: 8px; font-family: "Courier New", Courier, monospace;
+    font-size: 1.2rem; font-weight: 700; color: #86efac; line-height: 1.45;
+  }
+  .step-note {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 0.98rem; color: var(--text); font-weight: 500; margin-top: 4px;
+  }
+  .board-step.revealed { border-style: solid; border-color: var(--green); background: #0c1f1c; }
+  .board-step.revealed .step-work { display: block; }
+
+  .ctrl-row { display: flex; gap: 8px; align-items: center; }
+  .action-btn {
+    background: var(--gold); color: #0b1220; border: none; padding: 8px 14px;
+    border-radius: 8px; font-weight: 800; font-size: 0.96rem; cursor: pointer;
+  }
+  .action-btn.secondary { background: var(--panel-alt); color: var(--text); border: 1.5px solid var(--border); }
+
+  /* FILL IN BLANK */
+  .blank {
+    display: inline-block; min-width: 140px; border-bottom: 3px solid var(--gold);
+    color: var(--green); font-weight: 800; text-align: center; padding: 0 8px; cursor: pointer;
+  }
+  .blank.hidden-ans { color: transparent; background: rgba(251, 191, 36, 0.14); border-radius: 4px; }
+
+  /* BOX METHOD TABLE */
+  .box-table { border-collapse: collapse; width: 100%; margin-top: 6px; font-family: "Courier New", monospace; font-size: 1.18rem; font-weight: 800; }
+  .box-table th, .box-table td { border: 2px solid #475569; padding: 10px; text-align: center; }
+  .box-table th { background: #1e293b; color: var(--gold); }
+  .box-table td { background: #090e1a; color: #86efac; }
+
+  /* RYG CARDS */
+  .ryg-red { border-top: 8px solid var(--red); }
+  .ryg-yellow { border-top: 8px solid var(--yellow); }
+  .ryg-green { border-top: 8px solid var(--green); }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- TOP BRAND & NORMS -->
+  <div class="topbar">
+    <div class="brand">EXIMIUS PREP • ROOM 305 | <span>ALGEBRA 2 UNIT 2 EXAM-EVE REVIEW</span></div>
+    <div class="norms">
+      <div class="badge">PEACE &amp; ONE MIC</div>
+      <div class="badge mode" id="seatingBadge">MODE A: ALL ALONE</div>
+      <div class="badge ti84">TI-84 ONLY (NO DESMOS)</div>
+    </div>
+  </div>
+
+  <!-- PINNED TOP SLIDE CONTROLS (ALWAYS VISIBLE ON SMARTBOARD) -->
+  <div class="navbar">
+    <button type="button" class="nav-btn" id="prevBtn">&larr; Previous Page</button>
+    <div class="dots" id="slideDots">
+      <button type="button" class="dot active" data-idx="0">1. Do-Now</button>
+      <button type="button" class="dot" data-idx="1">2. Aim &amp; Vocab</button>
+      <button type="button" class="dot" data-idx="2">3. Full Model</button>
+      <button type="button" class="dot" data-idx="3">4. Box Method</button>
+      <button type="button" class="dot" data-idx="4">5. RYG Stations</button>
+      <button type="button" class="dot" data-idx="5">6. Exit Ticket</button>
+    </div>
+    <button type="button" class="nav-btn" id="nextBtn">Next Page &rarr;</button>
+  </div>
+
+  <!-- SLIDES -->
+  <div class="slides">
+
+    <!-- SLIDE 1: DO NOW -->
+    <div class="slide active" data-mode="MODE A: ALL ALONE">
+      <div class="slide-header">
+        <div>
+          <div class="slide-title">PAGE 1: DO-NOW — UNIT 2 EXAM RAPID-FIRE</div>
+          <div class="slide-sub">Complete both problems silently on your worksheet before checking on your TI-84.</div>
+        </div>
+        <div class="timer-box">
+          <span class="timer-display" id="timer1">05:00</span>
+          <button type="button" class="t-btn" onclick="startTimer('timer1', 300)">Start</button>
+          <button type="button" class="t-btn" onclick="pauseTimer('timer1')">Pause</button>
+          <button type="button" class="t-btn" onclick="resetTimer('timer1', 300)">Reset</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Problem 1: Polynomial Subtraction &amp; Structure</h3>
+          <div class="math-big">Subtract: (4x<sup>3</sup> - 2x<sup>2</sup> + 5) - (6x<sup>3</sup> + 3x<sup>2</sup> - 4x + 1)</div>
+          <div class="board-step" onclick="toggleStep(this)">
+            <div class="step-label">Step 1: Distribute the Minus Sign to Every Term in ( ) <span>[Tap to Reveal]</span></div>
+            <div class="step-work">
+              4x<sup>3</sup> - 2x<sup>2</sup> + 5 - 6x<sup>3</sup> - 3x<sup>2</sup> + 4x - 1
+              <div class="step-note">Notice: +6x<sup>3</sup> becomes -6x<sup>3</sup>, +3x<sup>2</sup> becomes -3x<sup>2</sup>, -4x becomes +4x, +1 becomes -1.</div>
+            </div>
+          </div>
+          <div class="board-step" onclick="toggleStep(this)">
+            <div class="step-label">Step 2: Group &amp; Combine Like Terms in Standard Form <span>[Tap to Reveal]</span></div>
+            <div class="step-work">
+              (4x<sup>3</sup> - 6x<sup>3</sup>) + (-2x<sup>2</sup> - 3x<sup>2</sup>) + 4x + (5 - 1)<br>
+              = -2x<sup>3</sup> - 5x<sup>2</sup> + 4x + 4
+              <div class="step-note">Degree = 3 | Leading Coefficient = -2 | Constant (y-intercept) = 4</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Problem 2: Zeros, Multiplicity &amp; End Behavior</h3>
+          <div class="math-big">f(x) = -2x(x + 3)<sup>2</sup>(x - 1)</div>
+          <div class="board-step" onclick="toggleStep(this)">
+            <div class="step-label">Step 1: Find Zeros (Flip Signs) &amp; Bounce vs. Cross <span>[Tap to Reveal]</span></div>
+            <div class="step-work">
+              &bull; From -2x<sup>1</sup> &rarr; x = 0 (Power 1 = ODD &rarr; CROSSES)<br>
+              &bull; From (x + 3)<sup>2</sup> &rarr; x = -3 (Power 2 = EVEN &rarr; BOUNCES)<br>
+              &bull; From (x - 1)<sup>1</sup> &rarr; x = 1 (Power 1 = ODD &rarr; CROSSES)
+            </div>
+          </div>
+          <div class="board-step" onclick="toggleStep(this)">
+            <div class="step-label">Step 2: Lock In Right End First, Then Left End <span>[Tap to Reveal]</span></div>
+            <div class="step-work">
+              &bull; Leading Sign = NEGATIVE (-2) &rarr; RIGHT goes DOWN<br>
+              &bull; Total Degree = 1 + 2 + 1 = 4 (EVEN) &rarr; LEFT goes SAME (DOWN)<br>
+              &bull; Check on TI-84: [Y=] &rarr; Type equation &rarr; [GRAPH]
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: AIM & VOCABULARY -->
+    <div class="slide" data-mode="WHOLE GROUP • ONE MIC">
+      <div class="slide-header">
+        <div>
+          <div class="slide-title">PAGE 2: TODAY'S AIM &amp; EXAM CHEAT SHEET</div>
+          <div class="slide-sub">Tap each gold blank below to fill in your worksheet notes.</div>
+        </div>
+        <div class="ctrl-row">
+          <button type="button" class="action-btn" onclick="revealAllBlanks()">Reveal All Blanks</button>
+          <button type="button" class="action-btn secondary" onclick="hideAllBlanks()">Hide Blanks</button>
+        </div>
+      </div>
+
+      <div class="card" style="font-size: 1.3rem; line-height: 1.7;">
+        <div><strong>AIM:</strong> How can we connect polynomial <span class="blank hidden-ans" onclick="this.classList.toggle('hidden-ans')">operations</span>, <span class="blank hidden-ans" onclick="this.classList.toggle('hidden-ans')">factoring</span>, and <span class="blank hidden-ans" onclick="this.classList.toggle('hidden-ans')">end behavior</span> to master tomorrow's Unit 2 Exam?</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="font-size: 1.18rem; line-height: 1.75;">
+          <h3>Clue 1: The Ends (Leading Term)</h3>
+          <div>1. Look at the <strong>Leading Sign</strong> first to lock in the <span class="blank hidden-ans" onclick="this.classList.toggle('hidden-ans')">RIGHT</span> side:</div>
+          <div style="padding-left: 18px;">&bull; Positive (+) &rarr; Right goes <span class="blank hidden-ans" onclick="this.classList.toggle('hidden-ans')">UP</span> | Negative (-) &rarr; Right goes <span class="blank hidden-ans" onclick="this.classList.toggle('hidden-ans')">DOWN</span></div>
+          <div>2. Add all x-exponents (including invisible <strong>1s</strong>) for <strong>Total Degree</strong>:</div>
+          <div style="padding-left: 18px;">&bull; <strong>EVEN</strong> Degree &rarr; Left side goes the <span class="blank hidden-ans" onclick="this.classList.toggle('hidden-ans')">SAME</span> direction.</div>
+          <div style="padding-left: 18px;">&bull; <strong>ODD</strong> Degree &rarr; Left side goes the <span class="blank hidden-ans" onclick="this.classList.toggle('hidden-ans')">OPPOSITE</span> direction.</div>
+        </div>
+
+        <div class="card" style="font-size: 1.18rem; line-height: 1.75;">
+          <h3>Clue 2: The Middle (Zeros &amp; Multiplicity)</h3>
+          <div>1. Set each factor equal to 0 (signs <span class="blank hidden-ans" onclick="this.classList.toggle('hidden-ans')">FLIP</span> inside parentheses).</div>
+          <div>2. Check the exponent (<strong>Multiplicity</strong>) on each factor:</div>
+          <div style="padding-left: 18px;">&bull; <strong>EVEN</strong> Exponent (2, 4, 6) &rarr; Graph <span class="blank hidden-ans" onclick="this.classList.toggle('hidden-ans')">BOUNCES</span> off x-axis.</div>
+          <div style="padding-left: 18px;">&bull; <strong>ODD</strong> Exponent (1, 3, 5) &rarr; Graph <span class="blank hidden-ans" onclick="this.classList.toggle('hidden-ans')">CROSSES</span> through x-axis.</div>
+          <div>3. <strong>y-intercept:</strong> Plug in <span class="blank hidden-ans" onclick="this.classList.toggle('hidden-ans')">x = 0</span> and multiply carefully.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: FULL EXAM MODEL -->
+    <div class="slide" data-mode="WHOLE GROUP • ONE MIC">
+      <div class="slide-header">
+        <div>
+          <div class="slide-title">PAGE 3: FULL EXAM WALKTHROUGH (STEP-BY-STEP)</div>
+          <div class="slide-sub">Follow along line-by-line on your worksheet as we factor, analyze, and sketch.</div>
+        </div>
+        <div class="ctrl-row">
+          <button type="button" class="action-btn" onclick="revealNextInSlide(this)">Reveal Next Step</button>
+          <button type="button" class="action-btn secondary" onclick="resetSlideSteps(this)">Reset Steps</button>
+        </div>
+      </div>
+
+      <div class="math-big" style="font-size: 1.45rem; text-align: center; border-color: var(--gold);">
+        Given: &nbsp; p(x) = -x<sup>3</sup> + 4x<sup>2</sup> - 4x
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Part A: Factor Completely First</h3>
+          <div class="board-step" onclick="toggleStep(this)">
+            <div class="step-label">Step 1: Factor Out the Negative GCF (-x) <span>[Tap]</span></div>
+            <div class="step-work">
+              p(x) = -x(x<sup>2</sup> - 4x + 4)
+              <div class="step-note">Pulling out -x flips every sign inside the parentheses!</div>
+            </div>
+          </div>
+          <div class="board-step" onclick="toggleStep(this)">
+            <div class="step-label">Step 2: Factor the Quadratic (AM Method) <span>[Tap]</span></div>
+            <div class="step-work">
+              Need 2 numbers that multiply to +4 and add to -4 &rarr; (-2) and (-2)<br>
+              p(x) = -x(x - 2)(x - 2)
+            </div>
+          </div>
+          <div class="board-step" onclick="toggleStep(this)">
+            <div class="step-label">Step 3: Write in Factored Exponent Form <span>[Tap]</span></div>
+            <div class="step-work">
+              p(x) = -x<sup>1</sup>(x - 2)<sup>2</sup>
+              <div class="step-note">Always write the invisible 1 on standalone x so you don't miss it!</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Part B: Sketch Clues &amp; TI-84 Check</h3>
+          <div class="board-step" onclick="toggleStep(this)">
+            <div class="step-label">Step 4: Find Zeros &amp; Bounce / Cross <span>[Tap]</span></div>
+            <div class="step-work">
+              &bull; -x<sup>1</sup> = 0 &rarr; x = 0 (Odd power 1 &rarr; CROSSES)<br>
+              &bull; (x - 2)<sup>2</sup> = 0 &rarr; x = +2 (Even power 2 &rarr; BOUNCES)
+            </div>
+          </div>
+          <div class="board-step" onclick="toggleStep(this)">
+            <div class="step-label">Step 5: Find End Behavior &amp; y-Intercept <span>[Tap]</span></div>
+            <div class="step-work">
+              &bull; Leading Sign = NEGATIVE &rarr; RIGHT goes DOWN<br>
+              &bull; Total Degree = 1 + 2 = 3 (ODD) &rarr; LEFT goes OPPOSITE (UP)<br>
+              &bull; y-intercept: p(0) = -(0)<sup>3</sup> + 4(0)<sup>2</sup> - 4(0) = 0 &rarr; (0, 0)
+            </div>
+          </div>
+          <div class="board-step" onclick="toggleStep(this)">
+            <div class="step-label">Step 6: Verify on Your TI-84 Calculator <span>[Tap]</span></div>
+            <div class="step-work">
+              Press [Y=] &rarr; Enter -X^3 + 4X^2 - 4X &rarr; Press [ZOOM] [6] &rarr; [GRAPH]<br>
+              <div class="step-note">Confirm: Starts UP on left, crosses (0,0), bounces at (2,0), goes DOWN on right!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: BOX METHOD MULTIPLICATION -->
+    <div class="slide" data-mode="WHOLE GROUP • ONE MIC">
+      <div class="slide-header">
+        <div>
+          <div class="slide-title">PAGE 4: MULTIPLYING POLYNOMIALS (BOX METHOD)</div>
+          <div class="slide-sub">Break every multiplication into clean boxes so you never drop a term or exponent.</div>
+        </div>
+        <div class="ctrl-row">
+          <button type="button" class="action-btn" onclick="revealNextInSlide(this)">Reveal Next Step</button>
+          <button type="button" class="action-btn secondary" onclick="resetSlideSteps(this)">Reset Steps</button>
+        </div>
+      </div>
+
+      <div class="math-big" style="font-size: 1.45rem; text-align: center; border-color: var(--cyan);">
+        Multiply &amp; Write in Standard Form: &nbsp; (2x - 3)(x<sup>2</sup> + 4x - 5)
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Step 1: Set Up &amp; Fill the 2 &times; 3 Box</h3>
+          <div class="board-step" onclick="toggleStep(this)">
+            <div class="step-label">Multiply Row Terms by Column Terms <span>[Tap to Reveal Box]</span></div>
+            <div class="step-work">
+              <table class="box-table">
+                <tr>
+                  <th>&times;</th>
+                  <th>x<sup>2</sup></th>
+                  <th>+4x</th>
+                  <th>-5</th>
+                </tr>
+                <tr>
+                  <th>2x</th>
+                  <td>2x<sup>3</sup></td>
+                  <td>+8x<sup>2</sup></td>
+                  <td>-10x</td>
+                </tr>
+                <tr>
+                  <th>-3</th>
+                  <td>-3x<sup>2</sup></td>
+                  <td>-12x</td>
+                  <td>+15</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Steps 2 &amp; 3: Combine Diagonals (Like Terms)</h3>
+          <div class="board-step" onclick="toggleStep(this)">
+            <div class="step-label">Step 2: Pull All 6 Terms Out of the Box <span>[Tap]</span></div>
+            <div class="step-work">
+              2x<sup>3</sup> + 8x<sup>2</sup> - 3x<sup>2</sup> - 10x - 12x + 15
+            </div>
+          </div>
+          <div class="board-step" onclick="toggleStep(this)">
+            <div class="step-label">Step 3: Combine Like Terms &amp; Check Degree <span>[Tap]</span></div>
+            <div class="step-work">
+              = 2x<sup>3</sup> + 5x<sup>2</sup> - 22x + 15
+              <div class="step-note">Standard Form Check: Exponents go 3 &rarr; 2 &rarr; 1 &rarr; 0. Degree = 3, Leading Coeff = 2.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: RYG EXAM-EVE STATIONS -->
+    <div class="slide" data-mode="MODE B: BI-BUDDIES / MODE C: CREW">
+      <div class="slide-header">
+        <div>
+          <div class="slide-title">PAGE 5: RYG EXAM-EVE PRACTICE STATIONS</div>
+          <div class="slide-sub">Work in your RYG group on Page 2 of your worksheet &amp; the Polynomial Studio. Verify on TI-84!</div>
+        </div>
+        <div class="timer-box">
+          <span class="timer-display" id="timer2">20:00</span>
+          <button type="button" class="t-btn" onclick="startTimer('timer2', 1200)">Start</button>
+          <button type="button" class="t-btn" onclick="pauseTimer('timer2')">Pause</button>
+          <button type="button" class="t-btn" onclick="resetTimer('timer2', 1200)">Reset</button>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card ryg-red">
+          <h3 style="color: #fca5a5;">RED GROUP (Small-Group Table)</h3>
+          <p style="font-size: 1.05rem; line-height: 1.55;"><strong>Focus:</strong> Locking in the basics with Mr. Santiago.</p>
+          <ul style="padding-left: 20px; font-size: 1.02rem; line-height: 1.65;">
+            <li>Complete <strong>Section A (Operations &amp; Factoring)</strong> step-by-step at the table.</li>
+            <li>Open the <strong>Show Rules Table</strong> drawer on your laptop to check Left/Right ends.</li>
+            <li>Use TI-84 <strong>[Y=]</strong> and <strong>[2ND] [GRAPH] (TABLE)</strong> to verify zeros and y-intercepts.</li>
+          </ul>
+        </div>
+
+        <div class="card ryg-yellow">
+          <h3 style="color: #fde047;">YELLOW GROUP (Bi-Buddies Pairs)</h3>
+          <p style="font-size: 1.05rem; line-height: 1.55;"><strong>Focus:</strong> Eliminating high-frequency Regents traps.</p>
+          <ul style="padding-left: 20px; font-size: 1.02rem; line-height: 1.65;">
+            <li>Complete <strong>Sections A &amp; B</strong> on your worksheet with your partner.</li>
+            <li>Watch the 3 traps: (1) distributing minus signs, (2) flipping signs for zeros, (3) squaring negative numbers for y-intercepts.</li>
+            <li>Re-run any missed tabs in the <strong>Interactive Polynomial Studio</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="card ryg-green">
+          <h3 style="color: #86efac;">GREEN GROUP (Collaborative Crew)</h3>
+          <p style="font-size: 1.05rem; line-height: 1.55;"><strong>Focus:</strong> Working backwards &amp; Regents Boss Level.</p>
+          <ul style="padding-left: 20px; font-size: 1.02rem; line-height: 1.65;">
+            <li>Complete <strong>Sections A, B &amp; C (Challenge)</strong> on your worksheet.</li>
+            <li>Write a factored equation from graph clues, expand it with the Box Method, and prove both equations produce the exact same graph on your <strong>TI-84</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: EXIT TICKET -->
+    <div class="slide" data-mode="MODE A: ALL ALONE">
+      <div class="slide-header">
+        <div>
+          <div class="slide-title">PAGE 6: EXIT TICKET &amp; TOMORROW'S EXAM CHECKLIST</div>
+          <div class="slide-sub">Complete silently at the bottom of Page 2 before the bell.</div>
+        </div>
+        <div class="timer-box">
+          <span class="timer-display" id="timer3">05:00</span>
+          <button type="button" class="t-btn" onclick="startTimer('timer3', 300)">Start</button>
+          <button type="button" class="t-btn" onclick="pauseTimer('timer3')">Pause</button>
+          <button type="button" class="t-btn" onclick="resetTimer('timer3', 300)">Reset</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Exit Ticket: Write the Equation &amp; Find y-Intercept</h3>
+          <div style="font-size: 1.12rem; line-height: 1.6;">
+            A polynomial has a leading coefficient of <strong>a = -2</strong>, goes <strong>Left UP</strong> and <strong>Right DOWN</strong>, <strong>bounces at x = 2</strong>, and <strong>crosses at x = -4</strong>.
+          </div>
+          <div class="board-step" onclick="toggleStep(this)">
+            <div class="step-label">Step 1: Write the Factored Equation <span>[Tap to Reveal]</span></div>
+            <div class="step-work">
+              f(x) = -2(x - 2)<sup>2</sup>(x + 4)
+              <div class="step-note">Check: Bounce at x = 2 &rarr; (x - 2)<sup>2</sup> | Cross at x = -4 &rarr; (x + 4)<sup>1</sup> | Degree = 3 (Odd) + negative leading sign &rarr; Left UP, Right DOWN!</div>
+            </div>
+          </div>
+          <div class="board-step" onclick="toggleStep(this)">
+            <div class="step-label">Step 2: Find the y-Intercept (Plug in x = 0) <span>[Tap to Reveal]</span></div>
+            <div class="step-work">
+              f(0) = -2(0 - 2)<sup>2</sup>(0 + 4) = -2(-2)<sup>2</sup>(4) = -2(4)(4) = -32 &rarr; (0, -32)
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="font-size: 1.12rem; line-height: 1.7;">
+          <h3>Tomorrow's Unit 2 Exam Checklist (Friday, Dec 4)</h3>
+          <ul style="padding-left: 22px;">
+            <li><strong>TI-84 Reset Trick:</strong> If your graph window looks weird tomorrow, press <strong>[ZOOM]</strong> then <strong>[6] (ZStandard)</strong>.</li>
+            <li><strong>Subtracting Rule:</strong> Always rewrite subtraction by flipping every sign inside the second parentheses first.</li>
+            <li><strong>Graphing Rule:</strong> Lock in the <strong>Right</strong> side from the leading sign first, then check Total Degree for the <strong>Left</strong> side.</li>
+            <li><strong>RYG Check:</strong> Circle Red, Yellow, or Green on your Exit Ticket so we know your starting group tomorrow!</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let currentSlide = 0;
+  const slides = document.querySelectorAll('.slide');
+  const dots = document.querySelectorAll('.dot');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  function goToSlide(n) {
+    currentSlide = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+    dots.forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+    document.getElementById('seatingBadge').textContent = slides[currentSlide].dataset.mode;
+    prevBtn.disabled = currentSlide === 0;
+    nextBtn.disabled = currentSlide === slides.length - 1;
+    window.scrollTo(0, 0);
+  }
+
+  prevBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
+  nextBtn.addEventListener('click', () => goToSlide(currentSlide + 1));
+  dots.forEach(dot => {
+    dot.addEventListener('click', () => goToSlide(Number(dot.dataset.idx)));
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') goToSlide(currentSlide + 1);
+    if (e.key === 'ArrowLeft') goToSlide(currentSlide - 1);
+  });
+
+  function toggleStep(el) { el.classList.toggle('revealed'); }
+
+  function revealNextInSlide(btn) {
+    const slide = btn.closest('.slide');
+    const unrevealed = slide.querySelector('.board-step:not(.revealed)');
+    if (unrevealed) unrevealed.classList.add('revealed');
+  }
+
+  function resetSlideSteps(btn) {
+    const slide = btn.closest('.slide');
+    slide.querySelectorAll('.board-step').forEach(s => s.classList.remove('revealed'));
+  }
+
+  function revealAllBlanks() {
+    document.querySelectorAll('.blank').forEach(b => b.classList.remove('hidden-ans'));
+  }
+  function hideAllBlanks() {
+    document.querySelectorAll('.blank').forEach(b => b.classList.add('hidden-ans'));
+  }
+
+  const timers = {};
+  function formatTime(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return m + ':' + s;
+  }
+  function startTimer(id, defaultSec) {
+    if (!timers[id]) timers[id] = { remaining: defaultSec, interval: null };
+    if (timers[id].interval) return;
+    timers[id].interval = setInterval(() => {
+      if (timers[id].remaining > 0) {
+        timers[id].remaining--;
+        document.getElementById(id).textContent = formatTime(timers[id].remaining);
+      } else {
+        clearInterval(timers[id].interval);
+        timers[id].interval = null;
+      }
+    }, 1000);
+  }
+  function pauseTimer(id) {
+    if (timers[id] && timers[id].interval) {
+      clearInterval(timers[id].interval);
+      timers[id].interval = null;
+    }
+  }
+  function resetTimer(id, defaultSec) {
+    pauseTimer(id);
+    timers[id] = { remaining: defaultSec, interval: null };
+    document.getElementById(id).textContent = formatTime(defaultSec);
+  }
+  goToSlide(0);
+</script>
+</body>
+</html>
